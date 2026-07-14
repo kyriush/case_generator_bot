@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <div>
+        <p class="eyebrow">История</p>
+        <h1>Пользователь {{ user_id }}</h1>
+        <p class="lead">Кейсы пользователя, сгенерированные ИИ, можно отфильтровать по статусу проверки и сложности.</p>
+    </div>
+    <div class="detail-actions">
+        <a class="button ghost" href="/users">Все пользователи</a>
+        <a class="button ghost" href="/">Все кейсы</a>
+    </div>
+</section>
+
+<section class="filter-card profile-filter-card">
+    <form method="get" action="/users/{{ user_id }}" class="user-filter-form">
+<div class="filter-panel">
+            <div class="filter-panel-head">
+                <span class="filter-icon">✅</span>
+                <div>
+                    <strong>Статус проверки</strong>
+                    <small>Выберите один вариант</small>
+                </div>
+            </div>
+            <div class="filter-options two-columns">
+                <label class="filter-option"><input type="checkbox" class="status-checkbox" name="status" value="all" {% if selected_status == "all" %}checked{% endif %}> <span>Все кейсы</span></label>
+                <label class="filter-option"><input type="checkbox" class="status-checkbox" name="status" value="unchecked" {% if selected_status == "unchecked" %}checked{% endif %}> <span>Не проверенные</span></label>
+                <label class="filter-option"><input type="checkbox" class="status-checkbox" name="status" value="checked" {% if selected_status == "checked" %}checked{% endif %}> <span>Проверенные</span></label>
+            </div>
+        </div>
+
+        <div class="filter-panel">
+            <div class="filter-panel-head">
+                <span class="filter-icon">🎚️</span>
+                <div>
+                    <strong>Сложность</strong>
+                    <small>Можно выбрать максимум два уровня</small>
+                </div>
+            </div>
+            <div class="filter-options">
+                <label class="filter-option"><input type="checkbox" class="difficulty-checkbox" name="difficulty" value="all" {% if "all" in selected_difficulties %}checked{% endif %}> <span>Все уровни</span></label>
+                <label class="filter-option"><input type="checkbox" class="difficulty-checkbox" name="difficulty" value="easy" {% if "easy" in selected_difficulties %}checked{% endif %}> <span>Лёгкие</span></label>
+                <label class="filter-option"><input type="checkbox" class="difficulty-checkbox" name="difficulty" value="medium" {% if "medium" in selected_difficulties %}checked{% endif %}> <span>Средние</span></label>
+                <label class="filter-option"><input type="checkbox" class="difficulty-checkbox" name="difficulty" value="hard" {% if "hard" in selected_difficulties %}checked{% endif %}> <span>Сложные</span></label>
+            </div>
+            <p class="filter-note" id="difficulty-note">Если нужны все три уровня, оставьте пункт «Все уровни».</p>
+        </div>
+
+        <div class="filter-actions wide-actions">
+            <button class="button" type="submit">Применить фильтр</button>
+            <a class="button ghost" href="/users/{{ user_id }}">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="section-card">
+    <div class="section-head">
+        <h2>Сгенерированные кейсы пользователя</h2>
+        <span>Показано {{ cases|length }} из {{ total_count }} · проверенных {{ checked_count }} · не проверенных {{ unchecked_count }}</span>
+    </div>
+
+    {% if cases %}
+        <div class="case-list">
+            {% for case in cases %}
+                <article class="case-card">
+                    <div class="case-card-main">
+                        <div class="case-meta">
+                            <span>#{{ case.id }}</span>
+                            <span>{{ case.timestamp|pretty_date }}</span>
+                            <span>{{ case.difficulty|difficulty_label }}</span>
+                            <span>{{ case|source_label }}</span>
+                        </div>
+                        <h3><a href="/cases/{{ case.id }}">{{ case|case_title }}</a></h3>
+                        <p>{{ case.case_text|short_text(240) }}</p>
+                    </div>
+                    <div class="case-status {% if case.review_status == 'checked' or case.solution_submitted %}ok{% endif %}">
+                        {{ case.review_status|review_status_label }}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">По выбранным фильтрам кейсов нет.</div>
+    {% endif %}
+</section>
+<script>
+const statusBoxes = document.querySelectorAll(".status-checkbox");
+statusBoxes.forEach((box) => {
+    box.addEventListener("change", () => {
+        if (box.checked) {
+            statusBoxes.forEach((other) => {
+                if (other !== box) other.checked = false;
+            });
+        } else {
+            box.checked = true;
+        }
+    });
+});
+
+const difficultyBoxes = document.querySelectorAll(".difficulty-checkbox");
+const difficultyNote = document.getElementById("difficulty-note");
+
+difficultyBoxes.forEach((box) => {
+    box.addEventListener("change", () => {
+        const allBox = document.querySelector('.difficulty-checkbox[value="all"]');
+        const levelBoxes = Array.from(document.querySelectorAll('.difficulty-checkbox:not([value="all"])'));
+
+        if (box.value === "all" && box.checked) {
+            levelBoxes.forEach((item) => item.checked = false);
+            difficultyNote.textContent = "Показаны все уровни сложности.";
+            return;
+        }
+
+        if (box.value !== "all" && box.checked) {
+            allBox.checked = false;
+        }
+
+        const checkedLevels = levelBoxes.filter((item) => item.checked);
+        if (checkedLevels.length > 2) {
+            box.checked = false;
+            difficultyNote.textContent = "Можно выбрать только два уровня. Для трёх уровней используйте «Все уровни».";
+            return;
+        }
+
+        if (checkedLevels.length === 0) {
+            allBox.checked = true;
+            difficultyNote.textContent = "Показаны все уровни сложности.";
+        } else {
+            difficultyNote.textContent = checkedLevels.length === 1
+                ? "Выбран один уровень сложности."
+                : "Выбраны два уровня сложности.";
+        }
+    });
+});
+</script>
+{% endblock %}

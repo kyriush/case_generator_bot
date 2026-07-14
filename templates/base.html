@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Diploma Case Bot" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">AI Case Bot</a>
+    <nav>
+        <a href="/">Все задания</a>
+        <a href="/users">Пользователи</a>
+        <a href="/health">Health</a>
+    </nav>
+</header>
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+    <span>Веб-интерфейс для просмотра сгенерированных заданий, решений студентов и анализа ИИ.</span>
+</footer>
+</body>
+</html>

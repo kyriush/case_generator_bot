@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="detail-header">
+    <div>
+        <p class="eyebrow">Кейс #{{ case.id }}</p>
+        <h1>{{ case|case_title }}</h1>
+        <p class="lead">Источник: {{ case|source_label }} · сложность: {{ case.difficulty|difficulty_label }}</p>
+    </div>
+    <div class="detail-actions">
+        <a class="button" href="/users/{{ case.user_id }}">История пользователя</a>
+        <a class="button" href="/cases/{{ case.id }}/pdf">Сохранить в PDF</a>
+        <a class="button" href="/cases/{{ case.id }}/word">Сохранить в DOCX</a>
+        <a class="button ghost" href="/api/cases/{{ case.id }}">JSON</a>
+    </div>
+</section>
+
+<div class="info-grid">
+    <div><span>Пользователь</span><strong>{{ case.user_id }}</strong></div>
+    <div><span>Язык</span><strong>{{ case.language|upper }}</strong></div>
+    <div><span>Создано</span><strong>{{ case.timestamp|pretty_date }}</strong></div>
+    <div><span>Статус</span><strong>{{ case.review_status|review_status_label }}</strong></div>
+    <div><span>Сложность</span><strong>{{ case.difficulty|difficulty_label }}</strong></div>
+    <div><span>Источник</span><strong>{{ case|source_label }}</strong></div>
+    <div><span>Проверка решения</span><strong>{% if case.solution_submitted %}Выполнена{% else %}Нет решения{% endif %}</strong></div>
+</div>
+
+<section class="filter-card action-forms">
+    <form method="post" action="/cases/{{ case.id }}/status" class="inline-form">
+        <strong>Статус проверки</strong>
+        <select name="review_status">
+            <option value="unchecked" {% if case.review_status != 'checked' %}selected{% endif %}>Не проверен</option>
+            <option value="checked" {% if case.review_status == 'checked' %}selected{% endif %}>Проверен</option>
+        </select>
+        <button class="button" type="submit">Сохранить статус</button>
+    </form>
+</section>
+
+<section class="content-grid">
+    <article class="panel wide">
+        <div class="panel-title">
+            <span class="icon">📘</span>
+            <h2>Текст кейса</h2>
+        </div>
+        <div class="text-block">{{ case.case_text }}</div>
+    </article>
+
+    <article class="panel wide">
+        <div class="panel-title">
+            <span class="icon">👁</span>
+            <h2>Исходный материал</h2>
+        </div>
+        {% if case.source_text %}
+            <div class="text-block source-box">{{ case.source_text }}</div>
+        {% else %}
+            <div class="empty small">Исходный материал не сохранён.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel">
+        <div class="panel-title">
+            <span class="icon">📝</span>
+            <h2>Решение студента</h2>
+        </div>
+        {% if case.solution_text %}
+            <div class="text-block">{{ case.solution_text }}</div>
+        {% else %}
+            <div class="empty small">Решение пока не отправлено.</div>
+        {% endif %}
+    </article>
+
+    <article class="panel">
+        <div class="panel-title">
+            <span class="icon">✅</span>
+            <h2>Проверка ИИ</h2>
+        </div>
+        {% if case.feedback_text %}
+            <div class="text-block">{{ case.feedback_text }}</div>
+        {% else %}
+            <div class="empty small">Проверка пока не выполнена.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

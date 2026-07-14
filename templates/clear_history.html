@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <div>
+        <p class="eyebrow">Опасное действие</p>
+        <h1>Удалить историю кейсов?</h1>
+        <p class="lead">Будут удалены все кейсы, исходные материалы, решения, оценки качества и статусы проверки. Пользовательские настройки останутся.</p>
+    </div>
+</section>
+
+<section class="section-card danger-zone">
+    <h2>Сейчас в истории: {{ stats.total_cases }} кейсов</h2>
+    <p>Это действие нельзя отменить через интерфейс.</p>
+    <form method="post" action="/history/clear" class="detail-actions">
+        <button class="button danger" type="submit">Да, удалить историю кейсов</button>
+        <a class="button ghost" href="/">Отмена</a>
+    </form>
+</section>
+{% endblock %}

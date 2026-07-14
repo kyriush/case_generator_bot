@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: diploma_case_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-case_db}
+      POSTGRES_USER: ${POSTGRES_USER:-case_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-case_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-case_user} -d ${POSTGRES_DB:-case_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  bot:
+    build: .
+    container_name: diploma_case_bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-case_user}:${POSTGRES_PASSWORD:-case_password}@db:5432/${POSTGRES_DB:-case_db}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Oral}
+    depends_on:
+      db:
+        condition: service_healthy
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./tmp:/app/tmp
+
+  web:
+    build: .
+    container_name: diploma_case_web
+    restart: unless-stopped
+    command: uvicorn web:app --host 0.0.0.0 --port 8000
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-case_user}:${POSTGRES_PASSWORD:-case_password}@db:5432/${POSTGRES_DB:-case_db}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Oral}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./tmp:/app/tmp
+
+volumes:
+  postgres_data:

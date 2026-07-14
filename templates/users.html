@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-title">
+    <div>
+        <p class="eyebrow">Пользователи</p>
+        <h1>Пользователи Telegram-бота</h1>
+        <p class="lead">Здесь отображаются пользователи и статистика по созданным кейсам.</p>
+    </div>
+</section>
+
+<section class="section-card">
+    <div class="section-head">
+        <h2>Список пользователей</h2>
+        <span>{{ users|length }} записей</span>
+    </div>
+
+    {% if users %}
+        <div class="user-list">
+            {% for user in users %}
+                <article class="user-card">
+                    <div class="user-card-main">
+                        <div class="case-meta">
+                            <span>ID {{ user.user_id }}</span>
+                            {% if user.last_created_at %}
+                                <span>Последний кейс: {{ user.last_created_at|pretty_date }}</span>
+                            {% else %}
+                                <span>Пока нет кейсов</span>
+                            {% endif %}
+                        </div>
+                        <h3><a href="/users/{{ user.user_id }}">Пользователь {{ user.user_id }}</a></h3>
+                        <div class="chips">
+                            <span>{{ user.total_cases }} кейсов</span>
+                            <span>{{ user.checked_cases }} проверенных</span>
+                            <span>{{ user.unchecked_cases }} без проверки</span>
+                        </div>
+                    </div>
+                    <a class="button ghost" href="/users/{{ user.user_id }}">Открыть кейсы</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Пока нет пользователей. Сгенерируйте первый кейс через Telegram-бота.</div>
+    {% endif %}
+</section>
+{% endblock %}

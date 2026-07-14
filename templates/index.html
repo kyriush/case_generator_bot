@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">FastAPI + PostgreSQL</p>
+        <h1>Сгенерированные учебные кейсы</h1>
+        <p class="lead">Здесь отображаются обычные кейсы, сгенерированные ИИ. Код для отправки появляется только через кнопку «Поделиться кейсом» в Telegram.</p>
+    </div>
+    <div class="stats-grid wide-stats">
+        <div class="stat-card"><strong>{{ stats.generated_cases }}</strong><span>ИИ-кейсов</span></div>
+        <div class="stat-card"><strong>{{ stats.checked_solutions }}</strong><span>проверенных</span></div>
+        <div class="stat-card"><strong>{{ stats.unchecked_cases }}</strong><span>не проверенных</span></div>
+        <div class="stat-card"><strong>{{ stats.total_users }}</strong><span>пользователей</span></div>
+    </div>
+</section>
+
+<section class="section-card">
+    <div class="section-head">
+        <h2>История сгенерированных кейсов</h2>
+        <div class="detail-actions">
+            <a class="button danger ghost" href="/history/clear">Удалить историю кейсов</a>
+        </div>
+    </div>
+
+    {% if cases %}
+        <div class="case-list">
+            {% for case in cases %}
+                <article class="case-card">
+                    <div class="case-card-main">
+                        <div class="case-meta">
+                            <span>#{{ case.id }}</span>
+                            <span>{{ case.timestamp|pretty_date }}</span>
+                            <span>{{ case.language|upper }}</span>
+                            <span>{{ case.difficulty|difficulty_label }}</span>
+                            <span>{{ case|source_label }}</span>
+                        </div>
+                        <h3><a href="/cases/{{ case.id }}">{{ case|case_title }}</a></h3>
+                        <p>{{ case.case_text|short_text(230) }}</p>
+                    </div>
+                    <div class="case-status {% if case.review_status == 'checked' or case.solution_submitted %}ok{% endif %}">
+                        {{ case.review_status|review_status_label }}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Пока нет сгенерированных кейсов. Создайте первый кейс через Telegram-бота.</div>
+    {% endif %}
+</section>
+
+{% endblock %}
